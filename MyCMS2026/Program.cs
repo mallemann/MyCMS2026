@@ -91,6 +91,9 @@ app.Use(async (ctx, next) =>
 
     if (!File.Exists(setupFlag) &&
         !path.StartsWith("/Setup", StringComparison.OrdinalIgnoreCase) &&
+        // /Error durchlassen: sonst schickt der ExceptionHandler bei einem Fehler
+        // auf /Setup (z.B. App_Data nicht beschreibbar) endlos auf /Setup zurück
+        !path.StartsWith("/Error", StringComparison.OrdinalIgnoreCase) &&
         !path.StartsWith("/css",   StringComparison.OrdinalIgnoreCase) &&
         !path.StartsWith("/js",    StringComparison.OrdinalIgnoreCase) &&
         !path.StartsWith("/_",     StringComparison.OrdinalIgnoreCase))
