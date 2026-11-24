@@ -38,8 +38,16 @@ public class KontexteModel : PageModel
         if (user != null)
         {
             // Auth-Cookie mit effektiven Rollen neu ausstellen → Navigation greift sofort.
+            // Bestehende Cookie-Eigenschaften übernehmen, damit «Angemeldet bleiben»
+            // (IsPersistent + ExpiresUtc) beim Neuausstellen nicht verloren geht.
             var principal = await _users.BuildPrincipalAsync(user);
-            await HttpContext.SignInAsync("MyCMSCookies", principal);
+            var current   = await HttpContext.AuthenticateAsync("MyCMSCookies");
+            var props     = new AuthenticationProperties
+            {
+                IsPersistent = current.Properties?.IsPersistent ?? false,
+                ExpiresUtc   = current.Properties?.IsPersistent == true ? current.Properties.ExpiresUtc : null
+            };
+            await HttpContext.SignInAsync("MyCMSCookies", principal, props);
         }
 
         if (!string.IsNullOrEmpty(returnPageId))

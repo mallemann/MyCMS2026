@@ -1,9 +1,18 @@
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.RateLimiting;
 using MyCMS2026.Infrastructure;
 using MyCMS2026.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// DataProtection: Keys in Datei speichern, damit Auth-Cookies App-Pool-Neustarts
+// und Deploys überleben (sonst sind nach jedem Recycle alle Benutzer abgemeldet).
+// Der Ordner wird nie publiziert (siehe .csproj), damit lokale Keys die Server-Keys nicht überschreiben.
+var keysFolder = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "DataProtection-Keys");
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(keysFolder))
+    .SetApplicationName("MyCMS2026");
 
 // Rate-Limiting: schützt Login und Passwort-Reset vor Brute Force.
 // Max. 10 Requests pro Minute pro Client-IP auf Seiten mit Policy "auth".
