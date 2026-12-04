@@ -9,12 +9,18 @@ namespace MyCMS2026.Pages.Todos;
 public class TodoFileModel : PageModel
 {
     private readonly TodoService _todos;
-    public TodoFileModel(TodoService todos) => _todos = todos;
+    private readonly GruppenZugriff _zugriff;
+    public TodoFileModel(TodoService todos, GruppenZugriff zugriff)
+    {
+        _todos   = todos;
+        _zugriff = zugriff;
+    }
 
     public async Task<IActionResult> OnGetAsync(string id, string fileId, string? fileName = null)
     {
         var todo = await _todos.GetByIdAsync(id);
         if (todo == null) return NotFound();
+        if (!await _zugriff.ErlaubtAsync(User, todo.Gruppe)) return Forbid();
 
         var file = todo.Files.FirstOrDefault(f => f.Id == fileId);
         if (file == null) return NotFound();

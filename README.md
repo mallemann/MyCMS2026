@@ -23,6 +23,7 @@ Die Datenhaltung erfolgt **dateibasiert über JSON** – es wird keine Datenbank
 - **OKR** – Objectives & Key Results
 - **Vault** – abgesicherte, kontextbezogene Dokumenten-Ablage
 - **Dashboard** mit modularen Widgets
+- **Chatbot** (`wChatBot`) – bindet einen geschützten MasBot-Chatbot als Seite ein; nur angemeldete Benutzer mit Leserecht auf die Seite erhalten ein Zugangstoken. Mit „Datenquelle“ in MasBot liest der Bot zur Fragezeit Meetings, Tasks, Projekte, Downloads und deren Anhänge – nur aus den Gruppen des Benutzers (`/api/masbot`)
 
 **Administration**
 - Benutzer-, Rollen- und Gruppenverwaltung
@@ -99,6 +100,43 @@ Die Konfiguration erfolgt über die üblichen `appsettings`-Dateien:
 
 
 Optionaler `PathBase` (für Betrieb in einem Unterverzeichnis) kann per Konfigurationsschlüssel `PathBase` gesetzt werden.
+
+### MasBot-Chatbot (Widget `wChatBot`)
+
+Unabhängig von `AlbatrosEnabled` – jede Instanz kann eigene Bots einbinden. Das Widget steht in der Navigation nur zur Auswahl, wenn in `appsettings.Production.json` ein Abschnitt `MasBot` mit mindestens einem Bot eingetragen ist:
+
+```json
+"MasBot": {
+  "BaseUrl": "https://masdrive.ch/masbot/",
+  "TokenHours": 8,
+  "Bots": {
+    "<bot-id>": "<schlüssel>"
+  }
+}
+```
+
+1. In MasBot beim Bot unter **Einbinden → Zugangsschutz** den Schutz einschalten; Bot-ID und Schlüssel (fertiger Abschnitt zum Kopieren) stehen dort. Zusätzlich unter **Allgemein → Weitere erlaubte Domains** die Domain der MyCMS-Instanz eintragen.
+2. Abschnitt in `appsettings.Production.json` einfügen, App neu starten.
+3. In **Navigation** eine Seite mit Widget `wChatBot` anlegen, ConfigString = Bot-ID. Wer die Seite lesen darf, regelt die Leserolle der Seite.
+
+`Services/MasBotService.cs` erzeugt pro Seitenaufruf ein Token mit den effektiven Gruppen des Benutzers: `<ablauf>.<gruppen>.<hmac>`, HMAC-SHA256 über `masbot|<bot-id>|<ablauf>|<gruppen>`, gültig `TokenHours` (höchstens 24). Administratoren erhalten `*`. Der Schlüssel verlässt den Server nie. Wird er in MasBot neu erzeugt, muss er hier nachgetragen werden – bis dahin zeigt die Seite „Kein Zugang“.
+
+#### Daten-Schnittstelle für MasBot (`/api/masbot`)
+
+Ist in MasBot beim Bot die **Datenquelle** mit `https://<domain>/api/masbot` eingetragen, ruft der MasBot-Server während einer Antwort diese Schnittstelle auf (`Infrastructure/MasBotApi.cs`, Daten in `Services/MasBotDatenService.cs`):
+
+| Werkzeug (`POST /api/masbot/…`) | Liefert |
+|---|---|
+| `ping` | Verbindungstest |
+| `suchen` | Treffer in Meetings, Tasks, Projekten (inkl. Journal) und Downloads; Trefferlogik wie die Suche (`_wSearch`) |
+| `meeting`, `task`, `projekt` | einen Eintrag vollständig, Text aus HTML aufbereitet (max. 60'000 Zeichen) |
+| `anhang` | eine Datei (max. 25 MB) |
+
+- Kein Cookie, keine Anmeldung: Zugang nur mit den Köpfen `X-MasBot-Bot` und `X-MasBot-Token` (Token aus dem Widget). Die **Gruppen im Token** filtern alles – gleiche Regel wie Listen und Suche (`Services/GruppenZugriff.cs`): Administrator alles, sonst nur Daten der eigenen Gruppen, Daten ohne Gruppe nur für Administratoren.
+- Nur lesend. Nicht erreichbar: Pendenzen, OKR, Vault, Benutzer, Administration.
+- Rate-Limit 120 Aufrufe pro Minute und Bot. Im Offline-Modus gesperrt wie die übrigen Seiten.
+
+**Gruppenprüfung auf Detail- und Dateiseiten:** `Meetings/Detail`, `Meetings/File`, `Todos/Detail`, `Todos/File` und `Downloads/File` prüfen die Gruppe (vorher nur das Login). Wer einen Link auf einen Eintrag einer fremden Gruppe öffnet, sieht „Zugriff verweigert“. Einträge ohne Gruppe sind per Direktlink nur noch für Administratoren erreichbar – in Listen und Suche war das schon so.
 
 ---
 

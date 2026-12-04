@@ -9,7 +9,12 @@ namespace MyCMS2026.Pages.Downloads;
 public class DownloadFileModel : PageModel
 {
     private readonly DownloadService _downloads;
-    public DownloadFileModel(DownloadService downloads) => _downloads = downloads;
+    private readonly GruppenZugriff _zugriff;
+    public DownloadFileModel(DownloadService downloads, GruppenZugriff zugriff)
+    {
+        _downloads = downloads;
+        _zugriff   = zugriff;
+    }
 
     public async Task<IActionResult> OnGetAsync(string storedName, string? fileName = null)
     {
@@ -17,6 +22,7 @@ public class DownloadFileModel : PageModel
 
         var item = await _downloads.GetByStoredNameAsync(storedName);
         if (item == null) return NotFound();
+        if (!await _zugriff.ErlaubtAsync(User, item.Gruppe)) return Forbid();
 
         var path = _downloads.GetFilePath(storedName);
         if (!System.IO.File.Exists(path)) return NotFound();

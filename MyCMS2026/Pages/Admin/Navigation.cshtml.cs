@@ -14,8 +14,9 @@ public class NavigationModel : PageModel
     private readonly GruppenService _gruppen;
     private readonly UserService _users;
     private readonly IConfiguration _config;
-    public NavigationModel(NavigationService nav, RoleService roles, GruppenService gruppen, UserService users, IConfiguration config)
-    { _nav = nav; _roles = roles; _gruppen = gruppen; _users = users; _config = config; }
+    private readonly MasBotService _masBot;
+    public NavigationModel(NavigationService nav, RoleService roles, GruppenService gruppen, UserService users, IConfiguration config, MasBotService masBot)
+    { _nav = nav; _roles = roles; _gruppen = gruppen; _users = users; _config = config; _masBot = masBot; }
 
     public List<NavItem> Items { get; private set; } = new();
     public List<string> AvailableWidgets { get; private set; } = new();
@@ -30,7 +31,7 @@ public class NavigationModel : PageModel
     private async Task LoadPageDataAsync()
     {
         Items = await _nav.GetAllAsync();
-        AvailableWidgets = LoadWidgets(_config.GetValue<bool>("AlbatrosEnabled"));
+        AvailableWidgets = LoadWidgets(_config.GetValue<bool>("AlbatrosEnabled"), _masBot.IsConfigured);
         AvailableRoles = await _roles.GetNamesAsync();
         AvailableGruppen = await _gruppen.GetAllAsync();
         AvailableUsernames = (await _users.GetAllAsync())
@@ -38,7 +39,7 @@ public class NavigationModel : PageModel
             .Select(u => u.UserName).OrderBy(u => u).ToList();
     }
 
-    private static List<string> LoadWidgets(bool albatrosEnabled)
+    private static List<string> LoadWidgets(bool albatrosEnabled, bool masBotConfigured)
     {
         var widgets = new List<string>
         {
@@ -58,6 +59,9 @@ public class NavigationModel : PageModel
         };
         if (albatrosEnabled)
             widgets.Add("wPccLink");
+        // Unabhängig von AlbatrosEnabled: nur wenn "MasBot" in den appsettings eingetragen ist
+        if (masBotConfigured)
+            widgets.Add("wChatBot");
         widgets.Sort();
         return widgets;
     }

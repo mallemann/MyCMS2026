@@ -10,7 +10,12 @@ namespace MyCMS2026.Pages.Meetings;
 public class MeetingDetailModel : PageModel
 {
     private readonly MeetingService _meetings;
-    public MeetingDetailModel(MeetingService meetings) => _meetings = meetings;
+    private readonly GruppenZugriff _zugriff;
+    public MeetingDetailModel(MeetingService meetings, GruppenZugriff zugriff)
+    {
+        _meetings = meetings;
+        _zugriff  = zugriff;
+    }
 
     public Meeting? Meeting { get; set; }
     public string? ReturnPageId { get; set; }
@@ -22,6 +27,8 @@ public class MeetingDetailModel : PageModel
         if (string.IsNullOrEmpty(id)) return NotFound();
         Meeting = await _meetings.GetByIdAsync(id);
         if (Meeting == null) return NotFound();
+        // Gleiche Gruppenregel wie Listen und Suche (auch bei Direktlinks)
+        if (!await _zugriff.ErlaubtAsync(User, Meeting.Gruppe)) return Forbid();
         ReturnPageId = returnPageId;
         ReturnProjectId = returnProjectId;
         Gruppe = gruppe;

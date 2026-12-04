@@ -1,0 +1,53 @@
+@model MyCMS2026.Pages.Page.PageIndexModel
+@inject MyCMS2026.Services.MasBotService MasBot
+@inject MyCMS2026.Services.GruppenZugriff Zugriff
+@*
+    Widget: wChatBot
+    Zeigt einen geschützten MasBot-Chatbot (Zugangsschutz eingeschaltet) als eingebetteten Chat.
+    ConfigString = Bot-ID (MasBot → Einbinden). Schlüssel und Adresse stehen in
+    appsettings.Production.json unter "MasBot" (siehe Services/MasBotService.cs).
+    Wer die Seite sehen darf, regelt die Rolle der Seite; nur diese Benutzer erhalten ein Token.
+    Das Token enthält die effektiven Gruppen des Benutzers – damit filtert die
+    Daten-Schnittstelle (/api/masbot), was der Bot aus MyCMS lesen darf.
+*@
+@{
+    var botId = (Model.NavItem?.ConfigString ?? "").Trim();
+    var src = MasBot.BuildChatUrl(botId, await Zugriff.GruppenAsync(User));
+}
+
+@if (src != null)
+{
+    <iframe src="@src" title="@Model.NavItem!.Title" class="cms-chatbot-frame"
+            allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <style>
+        .cms-chatbot-frame {
+            display: block; width: 100%; border: 0; border-radius: 12px;
+            height: calc(100vh - 190px); min-height: 520px;
+            box-shadow: 0 6px 24px rgba(0,0,0,.08);
+        }
+    </style>
+}
+else if (Model.HasExtendedAccess)
+{
+    <div class="alert alert-warning d-flex align-items-start gap-3">
+        <i class="bi bi-chat-dots fs-3"></i>
+        <div>
+            <strong>Chatbot nicht konfiguriert</strong>
+            <p class="mb-0 mt-1">
+                @if (string.IsNullOrEmpty(botId))
+                {
+                    <text>Im ConfigString dieser Seite fehlt die Bot-ID (MasBot → Einbinden).</text>
+                }
+                else
+                {
+                    <text>Für die Bot-ID <code>@botId</code> ist in <code>appsettings.Production.json</code>
+                    unter <code>MasBot:Bots</code> kein Schlüssel eingetragen (oder <code>MasBot:BaseUrl</code> fehlt).</text>
+                }
+            </p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-secondary">Der Chat ist zurzeit nicht verfügbar.</div>
+}

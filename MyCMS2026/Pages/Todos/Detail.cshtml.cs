@@ -10,7 +10,12 @@ namespace MyCMS2026.Pages.Todos;
 public class TodoDetailModel : PageModel
 {
     private readonly TodoService _todos;
-    public TodoDetailModel(TodoService todos) => _todos = todos;
+    private readonly GruppenZugriff _zugriff;
+    public TodoDetailModel(TodoService todos, GruppenZugriff zugriff)
+    {
+        _todos   = todos;
+        _zugriff = zugriff;
+    }
 
     public TodoItem? Todo { get; set; }
     public string? ReturnPageId { get; set; }
@@ -22,6 +27,8 @@ public class TodoDetailModel : PageModel
         if (string.IsNullOrEmpty(id)) return NotFound();
         Todo = await _todos.GetByIdAsync(id);
         if (Todo == null) return NotFound();
+        // Gleiche Gruppenregel wie Listen und Suche (auch bei Direktlinks)
+        if (!await _zugriff.ErlaubtAsync(User, Todo.Gruppe)) return Forbid();
         ReturnPageId = returnPageId;
         ReturnProjectId = returnProjectId;
         Gruppe = gruppe;

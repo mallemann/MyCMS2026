@@ -238,11 +238,13 @@ const WIDGET_TYPES = {
     'wProjects': 'gruppe',
     'wOKR':      'gruppe',
     'wPendenzen':'pendenzen',
+    'wChatBot':  'chatbot',
 };
 
 const CONFIG_META = {
     'gruppe':    { label: 'Config-String (Gruppe)',    list: 'gruppenOptions',   placeholder: 'Gruppe wählen oder leer lassen', hint: '' },
     'pendenzen': { label: 'Config-String (Pendenzen)', list: 'pendenzenOptions', placeholder: '* oder Username (leer = persönlich)', hint: '' },
+    'chatbot':   { label: 'Config-String (Bot-ID)',    list: null,               placeholder: 'Bot-ID aus MasBot, z. B. 7f975ac51b', hint: 'Schlüssel dazu in appsettings unter MasBot:Bots.' },
     'none':      { label: 'Config-String',             list: null,               placeholder: '–', hint: 'Wird von diesem Widget nicht verwendet.' },
 };
 
@@ -257,8 +259,8 @@ function updateConfigField(widgetVal, inputId, labelId, hintId) {
     hint.textContent  = meta.hint;
     input.placeholder = meta.placeholder;
 
-    if (meta.list) {
-        input.setAttribute('list', meta.list);
+    if (type !== 'none') {
+        if (meta.list) input.setAttribute('list', meta.list); else input.removeAttribute('list');
         input.removeAttribute('disabled');
         input.classList.remove('text-muted');
     } else {

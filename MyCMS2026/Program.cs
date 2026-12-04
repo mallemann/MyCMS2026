@@ -28,6 +28,8 @@ builder.Services.AddRateLimiter(options =>
                 Window      = TimeSpan.FromMinutes(1),
                 QueueLimit  = 0
             }));
+    // MasBot-Daten-Schnittstelle (Infrastructure/MasBotApi.cs)
+    options.AddMasBotApiRateLimit();
 });
 
 builder.Services.AddRazorPages(options =>
@@ -68,6 +70,9 @@ builder.Services.AddSingleton<VaultService>();
 builder.Services.AddSingleton<ProjectService>();
 builder.Services.AddSingleton<WeeklyMailService>();
 builder.Services.AddSingleton<PccLinkService>();
+builder.Services.AddSingleton<MasBotService>();
+builder.Services.AddSingleton<GruppenZugriff>();
+builder.Services.AddSingleton<MasBotDatenService>();
 builder.Services.AddSingleton<ActivityService>();
 builder.Services.AddHostedService<WeeklyMailBackgroundService>();
 
@@ -173,6 +178,7 @@ app.Use(async (ctx, next) =>
 
 app.UseAuthorization();
 app.MapRazorPages();
+app.MapMasBotApi();
 
 // Bilder aus App_Data/uploads/images/ ausliefern (persistent über Deploys)
 app.MapGet("/img/{fileName}", (string fileName, IWebHostEnvironment env) =>

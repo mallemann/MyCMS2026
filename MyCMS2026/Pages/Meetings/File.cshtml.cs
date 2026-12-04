@@ -9,12 +9,18 @@ namespace MyCMS2026.Pages.Meetings;
 public class MeetingFileModel : PageModel
 {
     private readonly MeetingService _meetings;
-    public MeetingFileModel(MeetingService meetings) => _meetings = meetings;
+    private readonly GruppenZugriff _zugriff;
+    public MeetingFileModel(MeetingService meetings, GruppenZugriff zugriff)
+    {
+        _meetings = meetings;
+        _zugriff  = zugriff;
+    }
 
     public async Task<IActionResult> OnGetAsync(string id, string fileId, string? fileName = null)
     {
         var meeting = await _meetings.GetByIdAsync(id);
         if (meeting == null) return NotFound();
+        if (!await _zugriff.ErlaubtAsync(User, meeting.Gruppe)) return Forbid();
 
         var file = meeting.Files.FirstOrDefault(f => f.Id == fileId);
         if (file == null) return NotFound();
