@@ -2,7 +2,7 @@
 
 ![MyCMS2026 Dashboard](docs/TopIMG.png)
 
-Ein schlankes, self-hosted Content-Management- und Team-Workspace-System auf Basis von **ASP.NET Core 8 / Razor Pages**. MyCMS2026 kombiniert klassische CMS-Funktionen (verwaltbare HTML-Seiten, Navigation, Bild-Uploads) mit einem geschützten internen Arbeitsbereich für Meetings, Projekte, Aufgaben, OKRs und Dokumenten-Ablage.
+Ein schlankes, self-hosted Content-Management- und Team-Workspace-System auf Basis von **ASP.NET Core 10 / Razor Pages**. MyCMS2026 kombiniert klassische CMS-Funktionen (verwaltbare HTML-Seiten, Navigation, Bild-Uploads) mit einem geschützten internen Arbeitsbereich für Meetings, Projekte, Aufgaben, OKRs und Dokumenten-Ablage.
 
 Die Datenhaltung erfolgt **dateibasiert über JSON** – es wird keine Datenbank benötigt. Das macht das System leichtgewichtig, portabel und einfach zu deployen.
 
@@ -47,7 +47,7 @@ Die Datenhaltung erfolgt **dateibasiert über JSON** – es wird keine Datenbank
 
 | Bereich        | Technologie                          |
 |----------------|--------------------------------------|
-| Framework      | ASP.NET Core 8 (Razor Pages)         |
+| Framework      | ASP.NET Core 10 (Razor Pages)        |
 | Sprache        | C# (Nullable + Implicit Usings)      |
 | Datenhaltung   | JSON-Dateien in `App_Data/`          |
 | Auth           | Cookie Authentication                |
@@ -60,8 +60,8 @@ Die Datenhaltung erfolgt **dateibasiert über JSON** – es wird keine Datenbank
 
 ## Voraussetzungen
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- Optional: Visual Studio 2022 (v17+)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- Optional: Visual Studio 2026 (für .NET 10 nötig)
 
 ---
 
