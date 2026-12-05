@@ -23,7 +23,7 @@ Die Datenhaltung erfolgt **dateibasiert über JSON** – es wird keine Datenbank
 - **OKR** – Objectives & Key Results
 - **Vault** – abgesicherte, kontextbezogene Dokumenten-Ablage
 - **Dashboard** mit modularen Widgets
-- **Chatbot** (`wChatBot`) – bindet einen geschützten MasBot-Chatbot als Seite ein; nur angemeldete Benutzer mit Leserecht auf die Seite erhalten ein Zugangstoken. Mit „Datenquelle“ in MasBot liest der Bot zur Fragezeit Meetings, Tasks, Projekte, Downloads und deren Anhänge – nur aus den Gruppen des Benutzers (`/api/masbot`)
+- **Chatbot** (`wChatBot`) – bindet einen geschützten MasBot-Chatbot als Seite ein; nur angemeldete Benutzer mit Leserecht auf die Seite erhalten ein Zugangstoken. Mit „Datenquelle“ in MasBot liest der Bot zur Fragezeit Meetings, Tasks, Projekte, Downloads und deren Anhänge – nur aus den Gruppen des Benutzers (`/api/masbot`). Optional, braucht einen MasBot-Zugang (siehe [MasBot-Chatbot](#masbot-chatbot-widget-wchatbot))
 
 **Administration**
 - Benutzer-, Rollen- und Gruppenverwaltung
@@ -103,7 +103,11 @@ Optionaler `PathBase` (für Betrieb in einem Unterverzeichnis) kann per Konfigur
 
 ### MasBot-Chatbot (Widget `wChatBot`)
 
-Unabhängig von `AlbatrosEnabled` – jede Instanz kann eigene Bots einbinden. Das Widget steht in der Navigation nur zur Auswahl, wenn in `appsettings.Production.json` ein Abschnitt `MasBot` mit mindestens einem Bot eingetragen ist:
+**Optional.** MasBot ist nicht Teil von MyCMS2026 und nicht in diesem Repository enthalten. Es ist ein separater Dienst für KI-Chatbots, den ich unter `masdrive.ch/masbot` betreibe. MyCMS2026 funktioniert vollständig ohne MasBot – ohne Konfiguration erscheint das Widget gar nicht erst.
+
+**Zugang auf Anfrage:** Wer das Widget nutzen möchte, braucht zuerst ein Konto in MasBot. Anfragen bitte über das [Kontaktformular](https://masdrive.ch/myprojects/contact.php); ein Anspruch auf einen Zugang besteht nicht. Für den Betrieb hinterlegt man in MasBot unter **Mein Konto** einen eigenen API-Schlüssel eines KI-Anbieters (Anthropic, OpenAI oder xAI) und wählt beim Bot **Eigener Schlüssel** – die Kosten für die KI-Aufrufe laufen über dieses eigene Konto.
+
+Mit Zugang steht das Widget in der Navigation zur Auswahl, sobald in `appsettings.Production.json` ein Abschnitt `MasBot` mit mindestens einem Bot eingetragen ist:
 
 ```json
 "MasBot": {
@@ -115,7 +119,7 @@ Unabhängig von `AlbatrosEnabled` – jede Instanz kann eigene Bots einbinden. D
 }
 ```
 
-1. In MasBot beim Bot unter **Einbinden → Zugangsschutz** den Schutz einschalten; Bot-ID und Schlüssel (fertiger Abschnitt zum Kopieren) stehen dort. Zusätzlich unter **Allgemein → Weitere erlaubte Domains** die Domain der MyCMS-Instanz eintragen.
+1. In MasBot einen Bot anlegen und seine Wissensbasis einrichten (Website, Dokumente oder die Datenquelle unten). Dann beim Bot unter **Einbinden → Zugangsschutz** den Schutz einschalten; Bot-ID und Schlüssel (fertiger Abschnitt zum Kopieren) stehen dort. Zusätzlich unter **Allgemein → Weitere erlaubte Domains** die Domain der MyCMS-Instanz eintragen.
 2. Abschnitt in `appsettings.Production.json` einfügen, App neu starten.
 3. In **Navigation** eine Seite mit Widget `wChatBot` anlegen, ConfigString = Bot-ID. Wer die Seite lesen darf, regelt die Leserolle der Seite.
 
