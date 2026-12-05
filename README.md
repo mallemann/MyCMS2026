@@ -210,7 +210,7 @@ Administration
 
 https://masdrive.ch/myprojects/assets/media/2026/08/software/mycms2026-administration-sichtbarkeit.pdf
 
-Installation und Inbetriebnahme (Stand August 2026, beschreibt noch das frühere Deployment-Template und .NET 8 – massgebend ist der Abschnitt [Installation der fertigen Version](#installation-der-fertigen-version))
+Installation und Inbetriebnahme (fertige Version aus Releases, .NET 10)
 
 https://masdrive.ch/myprojects/assets/media/2026/08/software/mycms2026-installation-inbetriebnahme.pdf 
 
