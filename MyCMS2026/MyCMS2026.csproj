@@ -7,6 +7,10 @@
     <RootNamespace>MyCMS2026</RootNamespace>
     <AssemblyName>MyCMS2026</AssemblyName>
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
+
+    <!-- Versionsnummer des Releases (GitHub-Tag v<Version>). 2.0.0 = erste Version auf .NET 10 -->
+    <Version>2.0.0</Version>
+    <Product>MyCMS2026</Product>
   </PropertyGroup>
 
   <ItemGroup>
@@ -31,8 +35,9 @@
     </Content>
     <Content Update="App_Data\setup-complete">
       <CopyToPublishDirectory>Never</CopyToPublishDirectory>
-          <CopyToPublishDirectory>Never</CopyToPublishDirectory>
     </Content>
+    <!-- Werkzeug-Manifest der Entwicklung, auf dem Server ohne Nutzen -->
+    <Content Update="dotnet-tools.json" CopyToPublishDirectory="Never" />
     <!-- DataProtection-Keys: nie publizieren, sonst überschreiben lokale Keys die Server-Keys -->
     <Content Remove="App_Data\DataProtection-Keys\**" />
     <None Remove="App_Data\DataProtection-Keys\**" />

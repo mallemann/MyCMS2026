@@ -67,9 +67,9 @@ Die Datenhaltung erfolgt **dateibasiert über JSON** – es wird keine Datenbank
 
 ## Nur installieren statt bauen?
 
-Wer MyCMS2026 nur betreiben und nicht selbst kompilieren möchte, nutzt das fertige Deployment-Repository:
+Wer MyCMS2026 nur betreiben und nicht selbst kompilieren möchte, lädt die fertige Version unter **[Releases](https://github.com/mallemann/MyCMS2026/releases/latest)** herunter: ein ZIP mit einer leeren, kompilierten Instanz. Beim Setup lassen sich bei Bedarf Demodaten mitinstallieren. Installation siehe [Installation der fertigen Version](#installation-der-fertigen-version).
 
-**→ [mallemann/mycms2026-deploy-template](https://github.com/mallemann/mycms2026-deploy-template)** – eine leere, kompilierte MyCMS-Instanz. Beim Setup lassen sich bei Bedarf Demodaten mitinstallieren.
+> Das frühere Repository `mycms2026-deploy-template` ist archiviert und wird nicht mehr nachgeführt. Neue Versionen gibt es nur noch unter Releases.
 
 Dieses Repository hier (Quellcode) ist für Entwicklung, Anpassung und eigene Builds gedacht.
 
@@ -172,7 +172,21 @@ Alle Anwendungsdaten liegen als JSON-Dateien unter `App_Data/`. Laufzeitdaten (`
 
 ---
 
-## Deployment
+## Installation der fertigen Version
+
+Voraussetzung: Windows Server mit IIS (oder ein anderer Host für ASP.NET Core 10) und das **ASP.NET Core 10 Hosting Bundle** bzw. die .NET 10 Runtime.
+
+1. `MyCMS2026-v<Version>.zip` unter [Releases](https://github.com/mallemann/MyCMS2026/releases/latest) herunterladen und in den Zielordner entpacken, z.B. `C:\inetpub\mycms\`. Die SHA256-Prüfsumme steht im Release-Text.
+2. In IIS eine Website oder Anwendung auf diesen Ordner anlegen, mit **eigenem App-Pool**, «Kein verwalteter Code».
+3. Dem App-Pool Schreibrechte auf `App_Data` geben: `icacls "C:\inetpub\mycms\App_Data" /grant "IIS AppPool\<App-Pool>:(OI)(CI)M"`
+4. **Sofort im Browser aufrufen und den Setup-Assistenten abschliessen.** Wer eine frische Instanz als Erster aufruft, legt das Administratorkonto an – es gibt kein Standardpasswort.
+5. Optional: SMTP unter **Admin → Site Configuration** einrichten.
+
+**Update auf eine neuere Version:** `app_offline.htm` in den App-Ordner legen, alle Dateien des neuen ZIP kopieren – **ausser** `App_Data/` und einer angepassten `web.config` bzw. `appsettings.Production.json` –, dann `app_offline.htm` wieder entfernen.
+
+---
+
+## Deployment (aus dem Quellcode)
 
 ```bash
 dotnet publish -c Release
@@ -196,7 +210,7 @@ Administration
 
 https://masdrive.ch/myprojects/assets/media/2026/08/software/mycms2026-administration-sichtbarkeit.pdf
 
-Installation mit Deployment Template 
+Installation und Inbetriebnahme (Stand August 2026, beschreibt noch das frühere Deployment-Template und .NET 8 – massgebend ist der Abschnitt [Installation der fertigen Version](#installation-der-fertigen-version))
 
 https://masdrive.ch/myprojects/assets/media/2026/08/software/mycms2026-installation-inbetriebnahme.pdf 
 
