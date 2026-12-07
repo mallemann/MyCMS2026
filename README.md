@@ -1,3 +1,5 @@
+🇩🇪 **Deutsch** | 🇬🇧 [English](README.en.md)
+
 # MyCMS2026
 
 ![MyCMS2026 Dashboard](docs/TopIMG.png)
