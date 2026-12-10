@@ -8,8 +8,8 @@
     <AssemblyName>MyCMS2026</AssemblyName>
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
 
-    <!-- Versionsnummer des Releases (GitHub-Tag v<Version>). 2.0.0 = erste Version auf .NET 10 -->
-    <Version>2.0.0</Version>
+    <!-- Versionsnummer des Releases (GitHub-Tag v<Version>). 2.0.0 = erste Version auf .NET 10, 2.1.0 = Setup nur ohne Benutzer, kein Standard-Admin -->
+    <Version>2.1.0</Version>
     <Product>MyCMS2026</Product>
   </PropertyGroup>
 

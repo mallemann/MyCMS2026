@@ -90,7 +90,11 @@ dotnet restore
 dotnet run
 ```
 
-On first access the app automatically redirects to `/Setup`. There you create the site name, base URL and the first administrator account. Optionally, demo data (groups, classes, navigation, roles) can be loaded. When finished, the file `App_Data/setup-complete` is created and the setup area is locked.
+On first access the app automatically redirects to `/Setup`. There you create the site name, base URL and the first administrator account. Optionally, demo data (groups, classes, navigation, roles) can be loaded. There is **no default account and no default password**.
+
+The setup area is only open while there is **no user**; as soon as the first administrator exists, it is locked. Setup never overwrites existing users. (Up to version 2.0.0 the file `App_Data/setup-complete` decided this instead, and without `users.json` a default admin was created.)
+
+**Resetting an instance:** delete `App_Data/` (or the JSON files in it, at least `users.json`) – on the next request setup is open again, even without restarting the app. On the server for the first deployment: activate `app_offline.htm`, deploy, remove it again and **immediately** open `/Setup`.
 
 ---
 
@@ -172,7 +176,7 @@ MyCMS2026/
 
 ## Data storage
 
-All application data is stored as JSON files under `App_Data/`. Runtime data (`App_Data/*.json`, uploads, `setup-complete`) is **not** checked into the repository and not copied on publish – it is created at runtime or during setup. For backups, it is enough to back up the `App_Data/` folder.
+All application data is stored as JSON files under `App_Data/`. Runtime data (`App_Data/*.json`, uploads) is **not** checked into the repository and not copied on publish – it is created at runtime or during setup. For backups, it is enough to back up the `App_Data/` folder.
 
 ---
 

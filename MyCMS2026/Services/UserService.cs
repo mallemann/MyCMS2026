@@ -26,26 +26,8 @@ public class UserService
         Directory.CreateDirectory(dataDir);
         _usersFile = Path.Combine(dataDir, "users.json");
         _kontext = kontext;
-        EnsureDefaultAdmin();
-    }
-
-    private void EnsureDefaultAdmin()
-    {
-        if (!File.Exists(_usersFile))
-        {
-            var admin = new AppUser
-            {
-                UserName = "Admin",
-                Kuerzel = "ADM",
-                Email = "",
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@2026"),
-                Roles = new List<string> { "Administrator", "Member" },
-                IsActive = true
-            };
-            var json = JsonSerializer.Serialize(new List<AppUser> { admin },
-                new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(_usersFile, json);
-        }
+        // Kein vorangelegter Admin mehr (bis 2.0.0 entstand bei fehlender users.json ein Admin mit
+        // fest eingebautem Passwort). Gibt es keinen Benutzer, ist /Setup offen.
     }
 
     private async Task<List<AppUser>> LoadAsync()
@@ -55,10 +37,56 @@ public class UserService
         try
         {
             if (_cache != null) return _cache;
-            var json = await File.ReadAllTextAsync(_usersFile);
-            _cache = JsonSerializer.Deserialize<List<AppUser>>(json,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+            _cache = File.Exists(_usersFile)
+                ? JsonSerializer.Deserialize<List<AppUser>>(await File.ReadAllTextAsync(_usersFile),
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new()
+                : new();
             return _cache;
+        }
+        finally { _lock.Release(); }
+    }
+
+    /// <summary>
+    /// Gibt es mindestens einen Benutzer? Solange nicht, ist die Ersteinrichtung (/Setup) offen.
+    /// Fehlt users.json auf der Platte (z.B. App_Data zum Zuruecksetzen geloescht, waehrend die
+    /// App laeuft), wird der Zwischenspeicher verworfen – das Setup ist dann sofort wieder offen.
+    /// </summary>
+    public async Task<bool> HatBenutzerAsync()
+    {
+        if (!File.Exists(_usersFile))
+        {
+            _cache = null;
+            return false;
+        }
+        return (await LoadAsync()).Count > 0;
+    }
+
+    /// <summary>
+    /// Legt den ersten Administrator an – nur, wenn es noch keinen Benutzer gibt. Pruefung und
+    /// Anlegen unter derselben Sperre, damit zwei gleichzeitige Setup-Aufrufe nicht zwei Admins
+    /// anlegen. false = es gibt schon Benutzer.
+    /// </summary>
+    public async Task<bool> ErstenAdminAnlegenAsync(string userName, string email, string password, string kuerzel)
+    {
+        var users = await LoadAsync();
+        await _lock.WaitAsync();
+        try
+        {
+            if (users.Count > 0) return false;
+            users.Add(new AppUser
+            {
+                UserName = userName,
+                Kuerzel = kuerzel,
+                Email = email,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+                Roles = new List<string> { "Administrator", "Member" },
+                IsActive = true
+            });
+            _cache = users;
+            Directory.CreateDirectory(Path.GetDirectoryName(_usersFile)!); // App_Data kann geloescht worden sein
+            var json = JsonSerializer.Serialize(users, new JsonSerializerOptions { WriteIndented = true });
+            await File.WriteAllTextAsync(_usersFile, json);
+            return true;
         }
         finally { _lock.Release(); }
     }

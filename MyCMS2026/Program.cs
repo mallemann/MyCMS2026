@@ -95,22 +95,20 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Setup-Middleware: leitet auf /Setup um solange App_Data/setup-complete fehlt
+// Setup-Middleware: leitet auf /Setup um, solange es keinen Benutzer gibt (seit 2.1.0;
+// vorher entschied die Datei App_Data/setup-complete). Zuruecksetzen: App_Data loeschen.
 app.Use(async (ctx, next) =>
 {
-    var path      = ctx.Request.Path.Value ?? "";
-    var setupFlag = Path.Combine(
-        ctx.RequestServices.GetRequiredService<IWebHostEnvironment>().ContentRootPath,
-        "App_Data", "setup-complete");
+    var path = ctx.Request.Path.Value ?? "";
 
-    if (!File.Exists(setupFlag) &&
-        !path.StartsWith("/Setup", StringComparison.OrdinalIgnoreCase) &&
+    if (!path.StartsWith("/Setup", StringComparison.OrdinalIgnoreCase) &&
         // /Error durchlassen: sonst schickt der ExceptionHandler bei einem Fehler
         // auf /Setup (z.B. App_Data nicht beschreibbar) endlos auf /Setup zurück
         !path.StartsWith("/Error", StringComparison.OrdinalIgnoreCase) &&
         !path.StartsWith("/css",   StringComparison.OrdinalIgnoreCase) &&
         !path.StartsWith("/js",    StringComparison.OrdinalIgnoreCase) &&
-        !path.StartsWith("/_",     StringComparison.OrdinalIgnoreCase))
+        !path.StartsWith("/_",     StringComparison.OrdinalIgnoreCase) &&
+        !await ctx.RequestServices.GetRequiredService<UserService>().HatBenutzerAsync())
     {
         ctx.Response.Redirect(ctx.Request.PathBase + "/Setup");
         return;

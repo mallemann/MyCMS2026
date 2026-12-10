@@ -20,6 +20,8 @@ public class SetupIndexModel : PageModel
         _site  = site;
     }
 
+    // Seit 2.1.0 entscheidet allein, ob es Benutzer gibt (nicht mehr die Datei setup-complete).
+    // Die Datei wird weiter geschrieben, damit aeltere Werkzeuge sie finden; sie wirkt nicht mehr.
     private string SetupFlag =>
         Path.Combine(_env.ContentRootPath, "App_Data", "setup-complete");
 
@@ -35,16 +37,17 @@ public class SetupIndexModel : PageModel
 
     public string? Error { get; private set; }
 
-    public IActionResult OnGet()
+    /// <summary>Das Setup ist nur offen, solange es keinen Benutzer gibt (geprueft bei GET und POST).</summary>
+    public async Task<IActionResult> OnGetAsync()
     {
-        if (System.IO.File.Exists(SetupFlag))
+        if (await _users.HatBenutzerAsync())
             return RedirectToPage("/Account/Login");
         return Page();
     }
 
     public async Task<IActionResult> OnPostAsync()
     {
-        if (System.IO.File.Exists(SetupFlag))
+        if (await _users.HatBenutzerAsync())
             return RedirectToPage("/Account/Login");
 
         // Validierung
@@ -67,30 +70,22 @@ public class SetupIndexModel : PageModel
         if (AdminPw != AdminPwConf)
             { Error = "Passwörter stimmen nicht überein."; return Page(); }
 
-        // 1. Site-Konfiguration speichern
+        // App_Data kann zum Zuruecksetzen geloescht worden sein, waehrend die App lief.
+        Directory.CreateDirectory(Path.Combine(_env.ContentRootPath, "App_Data"));
+
+        // 1. Ersten Admin anlegen – nur, wenn es noch keinen Benutzer gibt. Bestehende Benutzer
+        //    werden nie ueberschrieben (bis 2.0.0 leerte das Setup users.json zuerst).
+        var adminUserTrimmed = AdminUser.Trim();
+        var kuerzel = adminUserTrimmed[..Math.Min(3, adminUserTrimmed.Length)].ToUpper();
+
+        var ok = await _users.ErstenAdminAnlegenAsync(adminUserTrimmed, AdminEmail.Trim(), AdminPw, kuerzel);
+        if (!ok) return RedirectToPage("/Account/Login");   // inzwischen gibt es Benutzer
+
+        // 2. Site-Konfiguration speichern
         var site = await _site.GetAsync();
         site.Title   = SiteName.Trim();
         site.BaseUrl = BaseUrl.Trim();
         await _site.SaveAsync(site);
-
-        // 2. Admin-User anlegen: users.json löschen, Cache leeren, frisch erstellen
-        var adminUserTrimmed = AdminUser.Trim();
-        var kuerzel = adminUserTrimmed[..Math.Min(3, adminUserTrimmed.Length)].ToUpper();
-
-        var usersFile = Path.Combine(_env.ContentRootPath, "App_Data", "users.json");
-        await System.IO.File.WriteAllTextAsync(usersFile, "[]");
-        _users.InvalidateCache();
-
-        // EnsureDefaultAdmin läuft nicht mehr (nur im Konstruktor).
-        // Direkt den gewünschten Admin anlegen.
-        var ok = await _users.CreateAsync(
-            userName: adminUserTrimmed,
-            email:    AdminEmail.Trim(),
-            password: AdminPw,
-            roles:    new List<string> { "Administrator", "Member" },
-            kuerzel:  kuerzel);
-
-        if (!ok) { Error = "Fehler beim Anlegen des Administrators."; return Page(); }
 
         // 3. Demodaten kopieren (optional)
         if (LoadDemoData)

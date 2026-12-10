@@ -88,7 +88,11 @@ dotnet restore
 dotnet run
 ```
 
-Beim ersten Aufruf leitet die App automatisch auf `/Setup` weiter. Dort werden Site-Name, Basis-URL und der erste Administrator-Account angelegt. Optional lassen sich Demodaten (Gruppen, Klassen, Navigation, Rollen) laden. Nach Abschluss wird die Datei `App_Data/setup-complete` erstellt und der Setup-Bereich gesperrt.
+Beim ersten Aufruf leitet die App automatisch auf `/Setup` weiter. Dort werden Site-Name, Basis-URL und der erste Administrator-Account angelegt. Optional lassen sich Demodaten (Gruppen, Klassen, Navigation, Rollen) laden. Es gibt **kein Standardkonto und kein Standardpasswort**.
+
+Der Setup-Bereich ist nur offen, solange es **keinen Benutzer** gibt; sobald der erste Administrator angelegt ist, ist er gesperrt. Bestehende Benutzer überschreibt das Setup nie. (Bis Version 2.0.0 entschied stattdessen die Datei `App_Data/setup-complete`, und ohne `users.json` entstand ein Standard-Admin.)
+
+**Instanz zurücksetzen:** `App_Data/` löschen (bzw. die JSON-Dateien darin, mindestens `users.json`) – beim nächsten Aufruf ist das Setup wieder offen, auch ohne Neustart der App. Auf dem Server beim ersten Deployment: `app_offline.htm` aktivieren, deployen, wieder entfernen und **sofort** `/Setup` aufrufen.
 
 ---
 
@@ -170,7 +174,7 @@ MyCMS2026/
 
 ## Datenhaltung
 
-Alle Anwendungsdaten liegen als JSON-Dateien unter `App_Data/`. Laufzeitdaten (`App_Data/*.json`, Uploads, `setup-complete`) werden **nicht** ins Repository eingecheckt und beim Publish nicht mitkopiert – sie entstehen zur Laufzeit bzw. beim Setup. Für Backups genügt es, den Ordner `App_Data/` zu sichern.
+Alle Anwendungsdaten liegen als JSON-Dateien unter `App_Data/`. Laufzeitdaten (`App_Data/*.json`, Uploads) werden **nicht** ins Repository eingecheckt und beim Publish nicht mitkopiert – sie entstehen zur Laufzeit bzw. beim Setup. Für Backups genügt es, den Ordner `App_Data/` zu sichern.
 
 ---
 
