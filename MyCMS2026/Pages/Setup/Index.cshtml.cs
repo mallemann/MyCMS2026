@@ -20,10 +20,8 @@ public class SetupIndexModel : PageModel
         _site  = site;
     }
 
-    // Seit 2.1.0 entscheidet allein, ob es Benutzer gibt (nicht mehr die Datei setup-complete).
-    // Die Datei wird weiter geschrieben, damit aeltere Werkzeuge sie finden; sie wirkt nicht mehr.
-    private string SetupFlag =>
-        Path.Combine(_env.ContentRootPath, "App_Data", "setup-complete");
+    // Ob das Setup offen ist, entscheidet allein, ob es Benutzer gibt (seit 2.1.0). Die frühere
+    // Datei App_Data/setup-complete wird seit 2.1.1 nicht mehr geschrieben; eine vorhandene stört nicht.
 
     // ── Eingabefelder ────────────────────────────────────────────────────────
 
@@ -102,9 +100,6 @@ public class SetupIndexModel : PageModel
                 }
             }
         }
-
-        // 4. Setup-Flag setzen
-        await System.IO.File.WriteAllTextAsync(SetupFlag, DateTime.UtcNow.ToString("o"));
 
         return RedirectToPage("/Account/Login", new { setupDone = true });
     }
