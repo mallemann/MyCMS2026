@@ -157,7 +157,7 @@ else
                                 <small class="text-muted">@f.SizeText · @f.UploadedAt.ToString("dd.MM.yy")</small>
                             }
                         </div>
-                        @if (isAdmin)
+                        @if (canEdit)
                         {
                             <form method="post" asp-page="/Vault/Index" asp-page-handler="Delete" class="d-inline">
                                 <input type="hidden" name="fileName" value="@f.FileName" />

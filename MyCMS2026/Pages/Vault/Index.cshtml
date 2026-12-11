@@ -4,6 +4,7 @@
     ViewData["Title"] = "Vault" + (string.IsNullOrEmpty(Model.Gruppe) ? "" : $" – {Model.Gruppe}");
     var isAdmin    = User.IsInRole("Administrator");
     var gruppe     = Model.Gruppe ?? "";
+    var isSearch   = !string.IsNullOrWhiteSpace(Model.Search);
     var subfolders = Model.Folders.Where(f => !f.IsRoot).Select(f => f.FolderName).ToList();
 }
 
@@ -15,7 +16,7 @@
             <span class="badge bg-secondary fs-6 fw-normal ms-2">@gruppe</span>
         }
     </h1>
-    @if (isAdmin)
+    @if (Model.CanEdit)
     {
         <div class="d-flex gap-2">
             <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#newFolderPanel">
@@ -30,7 +31,7 @@
 <div class="cms-page-body">
 
     @* Neuer Ordner *@
-    @if (isAdmin)
+    @if (Model.CanEdit)
     {
         <div class="collapse mb-3" id="newFolderPanel">
             <div class="card">
@@ -100,7 +101,8 @@
     </div>
 
     @* Ordner + Dateien *@
-    @if (!Model.Folders.Any() || Model.Folders.All(f => !f.Files.Any()))
+    @* Leere Ordner werden angezeigt, ausser bei einer Suche (dort nur Ordner mit Treffern) *@
+    @if (Model.Folders.All(f => !f.Files.Any() && (f.IsRoot || isSearch)))
     {
         <div class="text-center py-5 text-muted">
             <i class="bi bi-safe2 fs-1"></i>
@@ -112,9 +114,9 @@
         var fi = 0;
         foreach (var folder in Model.Folders)
         {
-            if (!folder.Files.Any() && !folder.IsRoot) { fi++; continue; }
+            if (!folder.Files.Any() && !folder.IsRoot && isSearch) { fi++; continue; }
             var collapseId = folder.IsRoot ? "vault-root" : $"vault-sub-{fi++}";
-            var colCount   = isAdmin ? 6 : 5;
+            var colCount   = Model.CanEdit ? 6 : 5;
             <div class="card mb-3">
                 @if (folder.IsRoot)
                 {
@@ -165,7 +167,7 @@
                                         <th>Beschreibung</th>
                                         <th class="text-end">Grösse</th>
                                         <th class="text-center">Datum</th>
-                                        @if (isAdmin) { <th class="text-center">Aktionen</th> }
+                                        @if (Model.CanEdit) { <th class="text-center">Aktionen</th> }
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -194,7 +196,7 @@
                                                    asp-route-subfolder="@folder.FolderName"
                                                    asp-route-fileName="@f.FileName"
                                                    class="text-decoration-none fw-semibold">@f.FileName</a>
-                                                @if (isAdmin)
+                                                @if (Model.CanEdit)
                                                 {
                                                     <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-muted"
                                                             onclick="vaultToggle('rename-@rowId')" title="Umbenennen">
@@ -204,7 +206,7 @@
                                             </td>
                                             <td class="text-muted small">
                                                 <span id="txt-@rowId">@f.Description</span>
-                                                @if (isAdmin)
+                                                @if (Model.CanEdit)
                                                 {
                                                     <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-muted"
                                                             onclick="vaultToggle('edit-@rowId')" title="Beschreibung bearbeiten">
@@ -214,7 +216,7 @@
                                             </td>
                                             <td class="text-end text-muted small">@f.SizeText</td>
                                             <td class="text-center text-muted small">@f.UploadedAt.ToString("dd.MM.yyyy")</td>
-                                            @if (isAdmin)
+                                            @if (Model.CanEdit)
                                             {
                                                 <td class="text-center">
                                                     <form method="post" asp-page-handler="Delete">
@@ -230,7 +232,7 @@
                                             }
                                         </tr>
 
-                                        @if (isAdmin)
+                                        @if (Model.CanEdit)
                                         {
                                             <tr id="edit-@rowId" class="d-none bg-light">
                                                 <td colspan="@colCount" class="py-2 px-3">

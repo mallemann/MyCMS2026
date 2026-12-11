@@ -22,12 +22,19 @@ public class VaultIndexModel : PageModel
     public string? Gruppe  { get; private set; }
     public string? Search  { get; private set; }
 
+    /// <summary>
+    /// Administrator oder Bearbeiterrolle der Vault-Seite: darf Ordner erstellen sowie Dateien hochladen,
+    /// umbenennen, beschreiben und löschen. Ordner löschen darf nur der Administrator.
+    /// </summary>
+    public bool CanEdit { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(string? gruppe, string? search)
     {
         if (!await CanAccessAsync(gruppe)) return Forbid();
 
         Gruppe = gruppe;
         Search = search;
+        CanEdit = await CanAccessAsync(gruppe, requireExtended: true);
         await LoadAsync();
         return Page();
     }
@@ -46,36 +53,37 @@ public class VaultIndexModel : PageModel
 
     // ── Datei löschen ────────────────────────────────────────────────────
 
-    public IActionResult OnPostDelete(string fileName, string? subfolder, string? gruppe)
+    public async Task<IActionResult> OnPostDeleteAsync(string fileName, string? subfolder, string? gruppe)
     {
-        if (!User.IsInRole("Administrator")) return Forbid();
+        if (!await CanAccessAsync(gruppe, requireExtended: true)) return Forbid();
         _vault.DeleteFile(gruppe ?? "", fileName, subfolder ?? "");
         return RedirectToPage(new { gruppe = NullIfEmpty(gruppe) });
     }
 
     // ── Datei umbenennen ─────────────────────────────────────────────────
 
-    public IActionResult OnPostRename(string fileName, string newName, string? subfolder, string? gruppe)
+    public async Task<IActionResult> OnPostRenameAsync(string fileName, string newName, string? subfolder, string? gruppe)
     {
-        if (!User.IsInRole("Administrator")) return Forbid();
+        if (!await CanAccessAsync(gruppe, requireExtended: true)) return Forbid();
         _vault.RenameFile(gruppe ?? "", fileName, newName ?? fileName, subfolder ?? "");
         return RedirectToPage(new { gruppe = NullIfEmpty(gruppe) });
     }
 
     // ── Beschreibung aktualisieren ───────────────────────────────────────
 
-    public IActionResult OnPostUpdateDescription(string fileName, string? description, string? subfolder, string? gruppe)
+    public async Task<IActionResult> OnPostUpdateDescriptionAsync(string fileName, string? description, string? subfolder, string? gruppe)
     {
-        if (!User.IsInRole("Administrator")) return Forbid();
+        if (!await CanAccessAsync(gruppe, requireExtended: true)) return Forbid();
         _vault.UpdateDescription(gruppe ?? "", fileName, description ?? "", subfolder ?? "");
         return RedirectToPage(new { gruppe = NullIfEmpty(gruppe) });
     }
 
     // ── Ordner erstellen ─────────────────────────────────────────────────
 
-    public IActionResult OnPostCreateFolder(string folderName, string? gruppe)
+    public async Task<IActionResult> OnPostCreateFolderAsync(string folderName, string? gruppe)
     {
-        if (!User.IsInRole("Administrator")) return Forbid();
+        // Wie beim Hochladen: erweiterte Rechte auf der zugehörigen Vault-Seite
+        if (!await CanAccessAsync(gruppe, requireExtended: true)) return Forbid();
         _vault.CreateFolder(gruppe ?? "", folderName ?? "");
         return RedirectToPage(new { gruppe = NullIfEmpty(gruppe) });
     }
