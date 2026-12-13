@@ -23,8 +23,8 @@ public class VaultIndexModel : PageModel
     public string? Search  { get; private set; }
 
     /// <summary>
-    /// Administrator oder Bearbeiterrolle der Vault-Seite: darf Ordner erstellen sowie Dateien hochladen,
-    /// umbenennen, beschreiben und löschen. Ordner löschen darf nur der Administrator.
+    /// Administrator oder Bearbeiterrolle der Vault-Seite: darf Ordner erstellen, umbenennen und löschen
+    /// sowie Dateien hochladen, umbenennen, beschreiben und löschen.
     /// </summary>
     public bool CanEdit { get; private set; }
 
@@ -90,10 +90,20 @@ public class VaultIndexModel : PageModel
 
     // ── Ordner löschen ───────────────────────────────────────────────────
 
-    public IActionResult OnPostDeleteFolder(string folderName, string? gruppe)
+    public async Task<IActionResult> OnPostDeleteFolderAsync(string folderName, string? gruppe, bool mitDateien = false)
     {
-        if (!User.IsInRole("Administrator")) return Forbid();
-        _vault.DeleteFolder(gruppe ?? "", folderName ?? "");
+        if (!await CanAccessAsync(gruppe, requireExtended: true)) return Forbid();
+        // Einen Ordner mit Dateien löscht der Dienst nur mit mitDateien=true (zweite Bestätigung)
+        _vault.DeleteFolder(gruppe ?? "", folderName ?? "", mitDateien);
+        return RedirectToPage(new { gruppe = NullIfEmpty(gruppe) });
+    }
+
+    // ── Ordner umbenennen ────────────────────────────────────────────────
+
+    public async Task<IActionResult> OnPostRenameFolderAsync(string folderName, string newName, string? gruppe)
+    {
+        if (!await CanAccessAsync(gruppe, requireExtended: true)) return Forbid();
+        _vault.RenameFolder(gruppe ?? "", folderName ?? "", newName ?? "");
         return RedirectToPage(new { gruppe = NullIfEmpty(gruppe) });
     }
 

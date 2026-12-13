@@ -55,13 +55,42 @@ public class VaultService
         return true;
     }
 
-    public bool DeleteFolder(string gruppe, string folderName)
+    /// <summary>
+    /// Löscht einen Unterordner. Enthält er Dateien, nur mit mitDateien=true
+    /// (der Benutzer hat das Mitlöschen ausdrücklich bestätigt).
+    /// </summary>
+    public bool DeleteFolder(string gruppe, string folderName, bool mitDateien = false)
     {
         var safe = Sanitize(folderName);
         if (string.IsNullOrWhiteSpace(safe)) return false;
         var path = Path.Combine(GetGruppeDir(gruppe), safe);
         if (!Directory.Exists(path)) return false;
+        if (!mitDateien && Directory.EnumerateFileSystemEntries(path).Any()) return false;
         Directory.Delete(path, recursive: true);
+        return true;
+    }
+
+    /// <summary>Benennt einen Unterordner um. Ein bestehender Ordner mit dem neuen Namen wird nie überschrieben.</summary>
+    public bool RenameFolder(string gruppe, string folderName, string newName)
+    {
+        var alt = Sanitize(folderName);
+        var neu = Sanitize(newName);
+        if (string.IsNullOrWhiteSpace(alt) || string.IsNullOrWhiteSpace(neu) || alt == neu) return false;
+        var dir = GetGruppeDir(gruppe);
+        var altPath = Path.Combine(dir, alt);
+        var neuPath = Path.Combine(dir, neu);
+        if (!Directory.Exists(altPath)) return false;
+
+        if (string.Equals(alt, neu, StringComparison.OrdinalIgnoreCase))
+        {
+            // Nur Gross-/Kleinschreibung geändert: unter Windows über einen Zwischennamen
+            var tmp = Path.Combine(dir, "_umbenennen_" + Guid.NewGuid().ToString("N"));
+            Directory.Move(altPath, tmp);
+            Directory.Move(tmp, neuPath);
+            return true;
+        }
+        if (Directory.Exists(neuPath) || File.Exists(neuPath)) return false;
+        Directory.Move(altPath, neuPath);
         return true;
     }
 

@@ -134,19 +134,51 @@
                         <span class="fw-semibold flex-fill">@folder.FolderName</span>
                         <span class="badge bg-secondary">@folder.Files.Count</span>
                         <i class="bi bi-chevron-down text-muted small"></i>
-                        @if (isAdmin)
+                        @if (Model.CanEdit)
                         {
-                            <form method="post" asp-page-handler="DeleteFolder" class="ms-2">
+                            var anzahl  = folder.Files.Count;
+                            var ordnerJs = folder.FolderName.Replace("'", "\\'");
+                            var frage   = anzahl == 0
+                                ? $"Ordner «{ordnerJs}» löschen?"
+                                : $"Der Ordner «{ordnerJs}» enthält {anzahl} Datei(en). Ordner mit allen Dateien löschen? Die Dateien sind danach weg.";
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 ms-2"
+                                    title="Ordner umbenennen"
+                                    onclick="event.stopPropagation(); vaultToggle('rename-folder-@collapseId')">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <form method="post" asp-page-handler="DeleteFolder">
                                 <input type="hidden" name="folderName" value="@folder.FolderName" />
                                 <input type="hidden" name="gruppe" value="@gruppe" />
+                                @if (anzahl > 0)
+                                {
+                                    @* Nur mit dieser Bestätigung löscht der Server einen Ordner mit Dateien *@
+                                    <input type="hidden" name="mitDateien" value="true" />
+                                }
                                 <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1"
                                         title="Ordner löschen"
-                                        onclick="event.stopPropagation(); cmsConfirmDelete(this.closest('form'), 'Ordner «@folder.FolderName.Replace("'", "\\'")» und alle Dateien löschen?')">
+                                        onclick="event.stopPropagation(); cmsConfirmDelete(this.closest('form'), '@frage')">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </form>
                         }
                     </div>
+                    @if (Model.CanEdit)
+                    {
+                        <div id="rename-folder-@collapseId" class="d-none card-body py-2 table-warning">
+                            <form method="post" asp-page-handler="RenameFolder" class="d-flex gap-2 align-items-center">
+                                <input type="hidden" name="folderName" value="@folder.FolderName" />
+                                <input type="hidden" name="gruppe" value="@gruppe" />
+                                <i class="bi bi-folder-symlink text-warning-emphasis"></i>
+                                <input type="text" name="newName" value="@folder.FolderName" maxlength="60"
+                                       class="form-control form-control-sm flex-fill" required />
+                                <button type="submit" class="btn btn-warning btn-sm text-nowrap">
+                                    <i class="bi bi-check-lg me-1"></i>Umbenennen
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm"
+                                        onclick="vaultToggle('rename-folder-@collapseId')"><i class="bi bi-x"></i></button>
+                            </form>
+                        </div>
+                    }
                 }
 
                 <div class="@(folder.IsRoot ? "" : "collapse")" id="@collapseId">
