@@ -39,7 +39,7 @@ Die Datenhaltung erfolgt **dateibasiert über JSON** – es wird keine Datenbank
 - Passwort-Hashing mit **BCrypt**
 - Rate-Limiting auf Login / Passwort-Reset (10 Requests/Minute pro IP)
 - HTML-Sanitizing von Benutzer-Rich-Text (Schutz vor Stored XSS)
-- `X-Robots-Tag: noindex, nofollow` + `robots.txt` Disallow – kein Suchmaschinen-Indexing
+- `X-Robots-Tag: noindex, nofollow` – kein Suchmaschinen-Indexing (`robots.txt` sperrt bewusst nicht, sonst sähen Suchmaschinen das `noindex` nie)
 - Offline-Sperre für Nicht-Administratoren
 - Setup-Assistent beim Erststart (kein Default-Admin im Code)
 

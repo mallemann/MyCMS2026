@@ -41,7 +41,7 @@ The user interface is in German.
 - Password hashing with **BCrypt**
 - Rate limiting on login / password reset (10 requests/minute per IP)
 - HTML sanitizing of user rich text (protection against stored XSS)
-- `X-Robots-Tag: noindex, nofollow` + `robots.txt` Disallow – no search engine indexing
+- `X-Robots-Tag: noindex, nofollow` – no search engine indexing (`robots.txt` deliberately does not block, otherwise search engines would never see the `noindex`)
 - Offline lock for non-administrators
 - Setup wizard on first start (no default admin in the code)
 

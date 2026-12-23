@@ -1,2 +1,4 @@
+# Nicht gesperrt: Die App sendet auf jeder Seite noindex. Das sieht eine
+# Suchmaschine nur, wenn sie die Seite abrufen darf.
 User-agent: *
-Disallow: /
+Disallow:
